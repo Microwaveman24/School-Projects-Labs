@@ -1,4 +1,4 @@
-Pages
+
 /* initial test driver for strmap implementation */
 
 #include <stdio.h>

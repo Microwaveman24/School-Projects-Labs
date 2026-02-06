@@ -1,6 +1,7 @@
-#include "strmap.h"
-
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include "strmap.h"
 
 strmap_t *strmap_create(int numbuckets){
     strmap_t *map;
@@ -34,13 +35,13 @@ int hash_function(char *s)
 
 void *strmap_put(strmap_t *m, char *key, void *value){
     smel_t *cur; // pointer to a little boy struct going inside big boy
-    unsigned int bucket_index = hash_function(key) % m->strmap_nbuckets; // get the bucket its gonna be in
+    int bucket_index = hash_function(key) % m->strmap_nbuckets; // get the bucket its gonna be in
 
     cur = m->strmap_buckets[bucket_index]; //traversing the linked list of buckets
 
     while(cur != NULL){
         if (cur == NULL) return NULL;
-        if (strmp(cur->sme_key,*key) == 0){
+        if (strcmp(cur->sme_key,key) == 0){
             //same key so we need to return the old one and then replace it
             //create pointer to old value to then return
             void *old_value = cur->sme_value;
@@ -70,7 +71,7 @@ void *strmap_put(strmap_t *m, char *key, void *value){
 }
 
 void *strmap_get(strmap_t *m, char *key){
-    unsigned int bucket_index = hash_function(key) % m->strmap_nbuckets;
+    int bucket_index = hash_function(key) % m->strmap_nbuckets;
     //pointer to a smel_t struct
     smel_t *cur = m->strmap_buckets[bucket_index];
     //interate throughout the bucket checking if the keys are correct
@@ -90,13 +91,13 @@ void *strmap_remove(strmap_t *m, char *key){
     //same code as above to locate and grab the right smel_t from right key
 
     
-    unsigned int bucket_index = hash_function(key) % m->strmap_nbuckets;
+    int bucket_index = hash_function(key) % m->strmap_nbuckets;
     smel_t *prev_cur;
     smel_t *cur = m->strmap_buckets[bucket_index];
     //return value
     void *value;
 
-    unsigned int i = 0;
+    int i = 0;
 
     while(cur != NULL){
         if(strcmp(cur->sme_key, key) == 0){
@@ -132,3 +133,16 @@ int strmap_getnbuckets(strmap_t *m){
     return m->strmap_nbuckets;
 }
 
+void strmap_dump(strmap_t *m){
+    printf("Total elements = %i\n", m->strmap_size);
+    int num_buckets = strmap_getnbuckets(m);
+    for(int i = 0; i < num_buckets; i ++ ){
+        smel_t *cur = m->strmap_buckets[i];
+        if ( cur != NULL) printf("Bucket %i\n", i);
+        while(cur != NULL){
+            printf("   %s->%p\n", cur->sme_key, cur->sme_value);
+            cur = cur->sme_next;
+        }
+    }
+
+}
